@@ -1,0 +1,135 @@
+#include <stdio.h>
+#define MAX 5
+
+// User-defined functions required by the project guidelines
+void showRates(char *names[], float rates[]);
+void getBudget(float *budget);
+void getAreas(char *names[], float areas[]);
+void printReport(char *names[], float rates[], float areas[], float budget);
+
+int main() {
+    // Storing crop names and their default water consumption rates (Educational baseline assumptions)
+    char *cropNames[MAX] = {"Wheat", "Rice", "Maize", "Mustard", "Tomato"};
+    float waterRates[MAX] = {4.0f, 9.0f, 5.5f, 3.0f, 6.0f};
+
+    float cropAreas[MAX] = {0.0f};
+    float waterBudget = 0.0f;
+    int userChoice;
+
+    // Menu-driven loop
+    do {
+        printf("\n====================================\n");
+        printf("    SUSTAINABLE CROP WATER PLANNER    \n");
+        printf("====================================\n");
+        printf("1. View crop water requirements\n");
+        printf("2. Set daily water budget\n");
+        printf("3. Enter cultivation areas\n");
+        printf("4. Generate water demand report\n");
+        printf("5. Exit\n");
+        printf("Enter your choice (1-5): ");
+
+        scanf("%d", &userChoice);
+
+        switch (userChoice) {
+            case 1:
+                showRates(cropNames, waterRates);
+                break;
+
+            case 2:
+                getBudget(&waterBudget);
+                break;
+
+            case 3:
+                getAreas(cropNames, cropAreas);
+                break;
+
+            case 4:
+                printReport(cropNames, waterRates, cropAreas, waterBudget);
+                break;
+
+            case 5:
+                printf("\nExiting program. Thank you!\n");
+                break;
+
+            default:
+                printf("\nInvalid choice! Please pick a number from 1 to 5.\n");
+        }
+
+    } while (userChoice != 5);
+
+    return 0; // Explicitly included as best practice for academic evaluations
+}
+
+// Function 1: Displaying the predefined rates
+void showRates(char *names[], float rates[]) {
+    printf("\n--- Predefined Crop Water Rates ---\n");
+    for (int i = 0; i < MAX; i++) {
+        printf("%d. %s -> %.2f litres/m^2/day\n", i + 1, names[i], rates[i]);
+    }
+}
+
+// Function 2: Getting and checking the water budget
+void getBudget(float *budget) {
+    printf("\nEnter total daily water budget (Litres): ");
+    scanf("%f", budget);
+
+    if (*budget < 0) {
+        printf("Error: Budget cannot be negative. Setting to 0.\n");
+        *budget = 0.0f;
+    } else {
+        printf("Success! Budget saved as %.2f Litres.\n", *budget);
+    }
+}
+
+// Function 3: Getting area inputs with a negative check
+void getAreas(char *names[], float areas[]) {
+    printf("\nEnter cultivation areas in square metres (enter 0 to skip):\n");
+
+    for (int i = 0; i < MAX; i++) {
+        printf("Area for %s: ", names[i]);
+        scanf("%f", &areas[i]);
+
+        if (areas[i] < 0) {
+            printf("Error: Area cannot be negative. Setting to 0.\n");
+            areas[i] = 0.0f;
+        }
+    }
+
+    printf("All areas recorded successfully!\n");
+}
+
+// Function 4: Calculating demand and generating the final report
+void printReport(char *names[], float rates[], float areas[], float budget) {
+    float totalNeeded = 0.0f;
+
+    printf("\n====================================\n");
+    printf("          WATER DEMAND REPORT         \n");
+    printf("====================================\n");
+
+    for (int i = 0; i < MAX; i++) {
+        if (areas[i] > 0) {
+            float demand = areas[i] * rates[i];
+            printf("%s: %.2f m^2 x %.2f = %.2f Litres\n", names[i], areas[i], rates[i], demand);
+            totalNeeded += demand;
+        }
+    }
+
+    printf("------------------------------------\n");
+    printf("Total Water Demand : %.2f Litres\n", totalNeeded);
+    printf("Available Budget   : %.2f Litres\n", budget);
+
+    // Comparing demand with the budget
+    float diff = budget - totalNeeded;
+
+    if (totalNeeded == 0 && budget == 0) {
+        printf("Status: No data entered yet.\n");
+    } else if (totalNeeded > budget) {
+        printf("[WARNING] Water demand exceeds budget by %.2f Litres!\n", -diff);
+    } else if (totalNeeded == budget) {
+        printf("[OPTIMAL] Demand matches your budget perfectly.\n");
+    } else {
+        printf("[SAFE] You have a surplus of %.2f Litres.\n", diff);
+    }
+
+    printf("====================================\n");
+}
